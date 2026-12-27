@@ -18,8 +18,10 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt update
-          sudo apt install -y clang-18 lld-18 bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3 device-tree-compiler
-          dtc --version
+          sudo apt install -y clang-18 lld bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3 device-tree-compiler
+          which ld.lld
+          ld.lld --version
+          clang --version
 
       - name: Run build
         run: |
