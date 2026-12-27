@@ -8,14 +8,22 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          submodules: recursive
+
+      - name: Debug list
+        run: |
+          pwd
+          ls -la scripts/dandelion/
 
       - name: Install build dependencies
         run: |
           sudo apt update
           sudo apt install -y clang-18 lld-18 bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3
 
-      - name: Run build.sh
-        run: ./build.sh
+      - name: Run build
+        run: |
+          mkdir -p ./out
+          KBUILD_BUILD_VERSION=216 bash scripts/dandelion/build.sh "$PWD/out"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
