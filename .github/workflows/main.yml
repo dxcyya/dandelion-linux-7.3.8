@@ -1,0 +1,21 @@
+name: Build Kernel
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y clang-18 lld-18 bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3
+      - name: Build
+        run: ./build.sh
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-out
+          path: out/
