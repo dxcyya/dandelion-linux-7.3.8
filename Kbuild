@@ -52,7 +52,7 @@ missing-syscalls-file := .tmp_missing-syscalls$(missing_syscalls_instance)
 targets += $(missing-syscalls-file)
 
 quiet_cmd_syscalls = CALL    $< $(addprefix for ,$(missing_syscalls_instance))
-      cmd_syscalls = DEPFILE=$(depfile) $(CONFIG_SHELL) $< $(CC) $(c_flags) $(missing_syscalls_flags); touch $@
+      cmd_syscalls = DEPFILE=$(depfile) $(CONFIG_SHELL) -x $< $(CC) $(c_flags) $(missing_syscalls_flags); touch $@
 
 $(missing-syscalls-file): scripts/checksyscalls.sh $(rq-offsets-file) FORCE
 	$(call if_changed_dep,syscalls)
