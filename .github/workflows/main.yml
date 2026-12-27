@@ -2,18 +2,21 @@ name: Build Kernel
 on: push
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install dependencies
+
+      - name: Install build dependencies
         run: |
           sudo apt update
           sudo apt install -y clang-18 lld-18 bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3
-      - name: Build
+
+      - name: Run build.sh
         run: ./build.sh
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
