@@ -7,8 +7,8 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-          submodules: recursive
+          fetch-depth: 1
+          submodules: false
 
       - name: Debug list
         run: |
@@ -18,7 +18,8 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt update
-          sudo apt install -y clang-18 lld-18 bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3
+          sudo apt install -y clang-18 lld-18 bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3 device-tree-compiler
+          dtc --version
 
       - name: Run build
         run: |
