@@ -9,6 +9,8 @@ JOBS="${JOBS:-$(nproc)}"
 VER="${KBUILD_BUILD_VERSION:-216}"
 KREL="${KBUILD_KERNELRELEASE:-7.3.8-userxd+}"
 
+# 调试：删掉旧输出，避免脏构建干扰
+rm -rf "$OUT"
 mkdir -p "$OUT"
 cp "$REPO/configs/dandelion-7.3.8.config" "$OUT/.config"
 
@@ -16,8 +18,9 @@ cp "$REPO/configs/dandelion-7.3.8.config" "$OUT/.config"
 python3 "$REPO/scripts/dandelion/sync_fdt.py"
 python3 "$REPO/scripts/dandelion/sync_fdt.py" --check
 
-make -C "$REPO" O="$OUT" ARCH=arm64 LLVM=1 KBUILD_BUILD_VERSION="$VER" olddefconfig KERNELRELEASE="$KREL"
-make -C "$REPO" O="$OUT" ARCH=arm64 LLVM=1 KBUILD_BUILD_VERSION="$VER" -j"$JOBS" \
+# 加 V=1 打开详细编译日志
+make -C "$REPO" O="$OUT" ARCH=arm64 LLVM=1 V=1 KBUILD_BUILD_VERSION="$VER" olddefconfig KERNELRELEASE="$KREL"
+make -C "$REPO" O="$OUT" ARCH=arm64 LLVM=1 V=1 KBUILD_BUILD_VERSION="$VER" -j"$JOBS" \
     Image modules dtbs KERNELRELEASE="$KREL"
 
 # GPU DDK module ABI invariants (must match lockdep DDK pvrsrvkm.ko / pvr7_compat.ko)
