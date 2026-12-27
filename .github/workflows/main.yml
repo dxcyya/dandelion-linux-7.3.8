@@ -1,5 +1,6 @@
 name: Build Kernel
 on: push
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -10,25 +11,31 @@ jobs:
           fetch-depth: 1
           submodules: false
 
-      - name: Debug list
-        run: |
-          pwd
-          ls -la scripts/dandelion/
-
-      - name: Install build dependencies
+      - name: Install dependencies
         run: |
           sudo apt update
           sudo apt install -y clang-18 lld bison flex bc libssl-dev elfutils libelf-dev libncurses-dev dwarves python3 device-tree-compiler
           which ld.lld
           ld.lld --version
-          clang --version
+          clang-18 --version
+          gcc --version
 
-      - name: Run build
+      - name: Build + memory watch
         run: |
           mkdir -p ./out
+          # 限制并行，减少内存占用；如果脚本硬写死 -j，后面再调整
+          export MAKEFLAGS="-j2"
+          export TARGET_CC=clang-18
+          export TARGET_LD=ld.lld
+          # 后台每 3s 打印内存状态，方便定位 OOM
+          while true; do free -h; sleep 3; done &
+          WATCH_PID=$!
           KBUILD_BUILD_VERSION=216 bash scripts/dandelion/build.sh "$PWD/out"
+          kill $WATCH_PID
+        shell: bash
 
       - name: Upload artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kernel-out
